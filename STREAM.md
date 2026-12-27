@@ -23,6 +23,13 @@ Also pushed as backup: `feat/mas-tip-jar` (paused design spec) and `pr150` … `
 pull requests, already adapted into `main` where wanted). The 21 upstream `v1.x` tags that exist only in this
 clone were deliberately not pushed: `release.yml` runs on every `v*` tag.
 
+Closed out the same day: every branch is on GitHub, Forgejo answered `MIRRORED` for `main` and the wip branch,
+and the project holds no shared hub code, so there is no `HUB.md`. A second read of the hub's adoption guide
+found nothing more to do here. Still open, all the owner's: the (a)/(b)/(c) call; porting `release.yml` off
+GitHub Actions into a local script; deleting the ten local branches and `origin/phase-5a/central-tap` that are
+already in `main` (`git branch -d` is safe on them); the SMAppService migration (2026-09-15 entry, not started).
+A new session starts on `wip/laptop-2026-12-27`; switch to `main` for anything unrelated to the notice work.
+
 If interrupted here: nothing is half-done. Next step is the owner's call on (a)/(b)/(c). If (b): run the wip
 branch on macOS 26+ and on 25 or earlier, rewrite the `[Unreleased]` notes to match the 2026-09-21 finding, then
 merge to `main`.
