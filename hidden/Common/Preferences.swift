@@ -105,5 +105,16 @@ enum Preferences {
         }
     }
     
+    /// Whether the one-time macOS 26+ collapse notice has already been shown.
+    static var didShowCollapseUnsupportedNotice: Bool {
+        get {
+            UserDefaults.standard.bool(forKey: UserDefaults.Key.didShowCollapseUnsupportedNotice)
+        }
+        
+        set {
+            UserDefaults.standard.set(newValue, forKey: UserDefaults.Key.didShowCollapseUnsupportedNotice)
+        }
+    }
+    
     
 }

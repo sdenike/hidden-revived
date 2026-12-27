@@ -17,6 +17,19 @@ installed macOS SDK, so on a Mac with Xcode 26+ installed there's nothing
 manual to do beyond keeping Xcode current. The CI workflow runs on
 `macos-latest` for the same reason.
 
+**Xcode 27 status (checked 2026-09-15).** Xcode 27.0 builds the project
+cleanly against the macOS 27 SDK, and both version gates
+(`MIN_XCODE_MAJOR` / `MIN_SDK_MAJOR = 26` in `release.yml` and
+`scripts/release.sh`) accept it, so `./scripts/release.sh` run on a Mac
+with Xcode 27 builds against the 27 SDK. Its signing and notarization steps
+have not been exercised with Xcode 27 yet. CI is not there: `macos-latest`
+is the macOS 26 image with Xcode 26.6 as its default, and GitHub's separate
+`xcode-27` runner label carries only Xcode 27.0 beta 6. Tag releases
+therefore keep linking against the macOS 26 SDK, which runs fine on
+macOS 27. Once a runner ships the Xcode 27.0 GM, point `runs-on` at it,
+raise both gates to `27` if every release should require the new SDK, and
+smoke-test the build on macOS 27 before tagging.
+
 ## Every release
 
 1. **Bump the version** in `Hidden Bar.xcodeproj/project.pbxproj`

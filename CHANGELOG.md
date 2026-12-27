@@ -6,6 +6,12 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 Hidden Bar Revived is a community-maintained continuation of the original [Hidden Bar](https://github.com/dwarvesf/hidden) by Dwarves Foundation. Versions prior to 2.0.0 were released by the original authors; see the [upstream repository](https://github.com/dwarvesf/hidden) for that history.
 
+## [Unreleased]
+
+### Notes for next release
+- **macOS 27 and Xcode 27 checked — no changes required** (2026-09-15). The 2.1.1 release runs on macOS 27.0, and the project builds cleanly with Xcode 27.0 and the macOS 27 SDK — Debug and Release, still a universal binary — with exactly the same warnings as the Xcode 26.6 build that produced 2.1.1. Apple's macOS 27 and Xcode 27 release notes list nothing that affects status items or login items.
+- **Planned for 2.2.0: launch at login moves to `SMAppService.mainApp`, and the `LauncherApplication` helper target is removed.** `SMLoginItemSetEnabled` has been deprecated since macOS 13. It still works on macOS 27, but it is the one piece of deprecated API the app still depends on, and removing the helper also clears the `launchApplication` deprecation warning and a stray build-phase warning.
+
 ## [2.1.1] — 2026-08-14
 
 ### Fixed

@@ -68,6 +68,11 @@ class StatusBarController {
     
     //MARK: - Methods
     init() {
+        guard SystemCompatibility.isCollapseSupported else {
+            setupUnsupportedUI()
+            return
+        }
+
         updateCollapsedLengths()
         setupUI()
         setupAlwayHideStatusBar()
@@ -131,6 +136,58 @@ class StatusBarController {
         btnSeparate.autosaveName = "hiddenbar_separate";
     }
     
+    /// Menu bar UI for the macOS releases that can no longer collapse.
+    ///
+    /// The separator items only make sense as collapse handles, so they are
+    /// taken out of the menu bar entirely rather than left sitting there inert.
+    /// That leaves a single item, and because the context menu normally lives on
+    /// `btnSeparate` it has to move onto it, or Preferences and Quit would go
+    /// with the separator.
+    private func setupUnsupportedUI() {
+        NSStatusBar.system.removeStatusItem(btnSeparate)
+
+        if let button = btnExpandCollapse.button {
+            button.image = Assets.collapseImage
+        }
+        btnExpandCollapse.menu = getUnsupportedMenu()
+        btnExpandCollapse.autosaveName = "hiddenbar_expandcollapse"
+    }
+
+    /// Context menu used in place of the collapse controls. The first item is
+    /// deliberately actionless so it renders disabled and reads as an
+    /// explanation rather than something to click.
+    private func getUnsupportedMenu() -> NSMenu {
+        let menu = NSMenu()
+
+        menu.addItem(NSMenuItem(title: "Collapsing the menu bar isn't available on this version of macOS".localized,
+                                action: nil,
+                                keyEquivalent: ""))
+
+        let settingsItem = NSMenuItem(title: "Open Menu Bar Settings...".localized,
+                                      action: #selector(openMenuBarSettings),
+                                      keyEquivalent: "")
+        settingsItem.target = self
+        menu.addItem(settingsItem)
+
+        menu.addItem(NSMenuItem.separator())
+
+        let prefItem = NSMenuItem(title: "Preferences...".localized,
+                                  action: #selector(openPreferenceViewControllerIfNeeded),
+                                  keyEquivalent: "P")
+        prefItem.target = self
+        menu.addItem(prefItem)
+
+        menu.addItem(NSMenuItem(title: "Quit".localized,
+                                action: #selector(NSApplication.terminate(_:)),
+                                keyEquivalent: "q"))
+
+        return menu
+    }
+
+    @objc private func openMenuBarSettings() {
+        Util.openMenuBarSettings()
+    }
+
     @objc func btnExpandCollapsePressed(sender: NSStatusBarButton) {
         if let event = NSApp.currentEvent {
             
@@ -171,6 +228,8 @@ class StatusBarController {
     }
     
     func expandCollapseIfNeeded() {
+        guard SystemCompatibility.isCollapseSupported else {return}
+
         //prevented rapid click cause icon show many in Dock
         if isToggle {return}
         isToggle = true
@@ -181,6 +240,7 @@ class StatusBarController {
     }
     
     private func collapseMenuBar() {
+        guard SystemCompatibility.isCollapseSupported else {return}
         guard self.isBtnSeparateValidPosition && !self.isCollapsed else {
             autoCollapseIfNeeded()
             return
@@ -196,6 +256,7 @@ class StatusBarController {
         }
     }
     private func expandMenubar() {
+        guard SystemCompatibility.isCollapseSupported else {return}
         guard self.isCollapsed else {return}
         btnSeparate.length = btnHiddenLength
         if let button = btnExpandCollapse.button {

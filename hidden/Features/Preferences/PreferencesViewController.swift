@@ -170,6 +170,29 @@ class PreferencesViewController: NSViewController {
         checkBoxShowPreferences.state = Preferences.isShowPreference ? .on : .off
         checkBoxShowAlwaysHiddenSection.state = Preferences.alwaysHiddenSectionEnabled ? .on : .off
         timePopup.selectItem(at: SelectedSecond.secondToPossition(seconds: Preferences.numberOfSecondForAutoHide))
+        applyCollapseSupportState()
+    }
+    
+    /// Switches off the controls that only drive collapsing, which does nothing
+    /// on macOS 26 and later. Login, Dock and "show preferences on launch" are
+    /// left alone because they still work. Called from `updateData()` so the
+    /// state survives a `.prefsChanged` refresh.
+    private func applyCollapseSupportState() {
+        guard !SystemCompatibility.isCollapseSupported else { return }
+        
+        let explanation = "Collapsing the menu bar isn't available on this version of macOS".localized
+        let collapseOnlyControls: [NSControl?] = [checkBoxAutoHide,
+                                                  checkBoxShowAlwaysHiddenSection,
+                                                  checkBoxUseFullStatusbar,
+                                                  checkBoxKeepLastState,
+                                                  timePopup,
+                                                  btnShortcut,
+                                                  btnClear]
+        
+        for control in collapseOnlyControls {
+            control?.isEnabled = false
+            control?.toolTip = explanation
+        }
     }
     
     private func loadHotkey() {
@@ -207,11 +230,39 @@ class PreferencesViewController: NSViewController {
 extension PreferencesViewController {
     
     func createTutorialView() {
+        guard SystemCompatibility.isCollapseSupported else {
+            showCollapseUnsupportedTutorial()
+            return
+        }
+        
         if Preferences.alwaysHiddenSectionEnabled {
             alwayHideStatusBar()
         }else {
             hideStatusBar()
         }
+    }
+    
+    /// Stands in for the mock menu bar tutorial on macOS 26 and later, where the
+    /// arrangement it teaches no longer does anything. Reuses `statusBarStackView`
+    /// so no storyboard change is needed.
+    private func showCollapseUnsupportedTutorial() {
+        lblAlwayHidden.isHidden = true
+        arrowPointToAlwayHiddenImage.isHidden = true
+        arrowPointToHiddenImage.isHidden = true
+        deactivateArrowConstraints()
+        statusBarStackView.removeAllSubViews()
+        
+        let label = NSTextField(wrappingLabelWithString: "Collapse notice body".localized)
+        label.isSelectable = false
+        label.isEditable = false
+        label.isBezeled = false
+        label.drawsBackground = false
+        label.translatesAutoresizingMaskIntoConstraints = false
+        label.preferredMaxLayoutWidth = 420
+        statusBarStackView.addArrangedSubview(label)
+        NSLayoutConstraint.activate([
+            label.widthAnchor.constraint(equalToConstant: 420),
+        ])
     }
     
     func hideStatusBar() {

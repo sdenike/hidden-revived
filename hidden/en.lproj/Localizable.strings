@@ -21,3 +21,11 @@ Steps to enable:
 Steps to view always hidden icons:
 1. You right-click on “􀆊” icon again to view and repeat the action to enable the feature. Enjoy 😉!
 ";
+
+"Collapsing the menu bar isn't available on this version of macOS" = "Collapsing the menu bar isn't available on this version of macOS";
+"Open Menu Bar Settings..." = "Open Menu Bar Settings...";
+"OK" = "OK";
+"Hidden Bar can't collapse the menu bar on this version of macOS" = "Hidden Bar can't collapse the menu bar on this version of macOS";
+"Collapse notice body" = "macOS 26 changed how the menu bar is laid out. A menu bar item can no longer push the icons beside it off the edge of the screen, and that is the only way Hidden Bar could hide them. There is no replacement for it, so the collapse controls have been switched off rather than left doing nothing.
+
+You can still hide individual icons permanently in System Settings, under Control Center, using \"Allow in the Menu Bar\".";
