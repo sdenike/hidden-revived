@@ -145,8 +145,17 @@ build-release/
 
 # Local environment files that may contain notarization credentials.
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+
+# Keys, provisioning profiles and other credentials.
+secrets.*
+*.pem
+*.key
+*.p8
+*.mobileprovision
+*.keystore
+*.jks
 
 # notarytool submission status dumps.
 notarytool-*.json

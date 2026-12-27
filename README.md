@@ -87,6 +87,18 @@ cd hidden-revived
 
 Alternatively, open `Hidden Bar.xcodeproj` in Xcode, set your Development Team under Signing & Capabilities, and run.
 
+## Not in git
+
+A fresh clone builds and runs, but cannot sign, notarize or release until these are in place. Setup steps for each are in [`docs/RELEASING.md`](docs/RELEASING.md).
+
+| What | Needed by | Where to get it again |
+| --- | --- | --- |
+| Developer ID Application certificate and private key | `scripts/release.sh`, the `Release` workflow | Login keychain on the release Mac; re-issue from the Apple Developer account |
+| `HiddenBarNotary` notarytool keychain profile | `scripts/release.sh` | `xcrun notarytool store-credentials` with an app-specific password |
+| Actions secrets (certificate, keychain password, Apple ID, team ID, app password, `HOMEBREW_TAP_TOKEN`) | the `Release` workflow | Repository settings → Secrets and variables → Actions; values come from the two rows above and a GitHub token for the tap |
+| `build/`, `build-release/`, `dist/` | nothing | Build output; `xcodebuild` or `scripts/release.sh` makes them again |
+| `.git/hooks/pre-commit` (gitleaks staged scan) | every commit | `brew install gitleaks`, then recreate the two-line hook: `#!/bin/sh` and `exec gitleaks git --pre-commit --staged --no-banner --redact --log-level error .` |
+
 ## Contributing
 
 Bug reports and focused PRs are welcome. The goal of this fork is to keep Hidden Bar working — not to add major new features. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a PR.
